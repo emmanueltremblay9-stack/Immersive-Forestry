@@ -14,7 +14,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import org.apache.maven.artifact.versioning.ArtifactVersion;
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
+import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
 import org.apache.maven.artifact.versioning.VersionRange;
 
 import javax.annotation.Nullable;
@@ -37,10 +37,12 @@ public abstract class ModUtil {
 
 				ArtifactVersion modVersion = modContainer.getModInfo().getVersion();
 
-				VersionRange range = VersionRange.createFromVersion(versionRangeString);
-				DefaultArtifactVersion requiredVersion = new DefaultArtifactVersion(versionRangeString);    //TODO - check
-
-				return requiredVersion.compareTo(modVersion) > 0; //TODO - this comparison is incorrect
+				try {
+					VersionRange range = VersionRange.createFromVersionSpec(versionRangeString);
+					return range.containsVersion(modVersion);
+				} catch (InvalidVersionSpecificationException exception) {
+					throw new IllegalArgumentException("Invalid version range for mod '" + modname + "': " + versionRangeString, exception);
+				}
 			}
 		}
 

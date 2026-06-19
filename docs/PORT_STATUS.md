@@ -1,12 +1,12 @@
 # Port Status
 
-Date: 2026-06-18, America/Toronto local workspace time.
+Date: 2026-06-19, America/Toronto local workspace time.
 
 Branch: `immersive-forestry/1.21.1`
 
 Starting upstream commit: `1cd6cd4c05abf479ccb6085243fe13d02a95cb22`
 
-Current local commit: `434ed28a410e8bd737acc709d6e9dfbd709d4fed`
+Last verified local commit before the 2.10.2 bug-hunt pass: `5d3e3120b`
 
 ## Versions
 
@@ -15,7 +15,7 @@ Current local commit: `434ed28a410e8bd737acc709d6e9dfbd709d4fed`
 - Minecraft: 1.21.1
 - NeoForge: 21.1.230
 - Forestry base version: 2.10.0
-- Immersive Forestry test version: 2.10.1
+- Immersive Forestry test version: 2.10.2
 - Patchouli: 1.21.1-93
 - JEI: 19.27.0.340
 - KubeJS: 2101.7.2-build.368
@@ -37,6 +37,7 @@ Current local commit: `434ed28a410e8bd737acc709d6e9dfbd709d4fed`
 | `git diff --check` | 0 | No whitespace errors. |
 | `.\install-mod.ps1 -SkipBuild` | 0 | Installed verified production jar into the NeoForge 1.21.1 Prism LAB mods directory. |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\validate-run-server-rcon.ps1` | 0 | Dedicated server started, accepted RCON stop, saved all dimensions, and exited cleanly. |
+| `.\install-mod.ps1 -SkipBuild` | 0 | 2.10.2 install pass verifies the required Patchouli dependency in the active Prism LAB mods directory. |
 
 Full build/datagen logs are retained in ignored `.gradle/codex-baseline`.
 Runtime server validation logs are retained in ignored `.gradle/codex-runtime`.
@@ -49,7 +50,7 @@ Full build passes.
 
 Runtime jar output after the version bump:
 
-- `build/libs/immersive-forestry-1.21.1-2.10.1.jar`
+- `build/libs/immersive-forestry-1.21.1-2.10.2.jar`
 
 ## Current Datagen Result
 
@@ -65,10 +66,16 @@ Dedicated server validation passed using `tools/validate-run-server-rcon.ps1`.
 
 Evidence:
 
-- Startup marker: `Done (1.368s)! For help, type "help"`
+- Startup marker: `Done (2.004s)! For help, type "help"`
 - RCON response: `Stopping the server`
 - Shutdown markers: `Stopping server`, `Saving worlds`, and `ThreadedAnvilChunkStorage: All dimensions are saved`
 - Gradle/server exit code: 0
+
+## Current Install Result
+
+`install-mod.ps1` reads the built jar's required dependency declarations and
+verifies Patchouli in the same active Prism LAB mods directory as the Forestry
+runtime jar.
 
 ## Next Concrete Blocker
 

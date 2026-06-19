@@ -75,6 +75,75 @@ function Read-NeoForgeMetadata([string] $JarPath) {
     }
 }
 
+function Read-RequiredDependencies([string] $JarPath, [string] $OwnerModId) {
+    $text = Read-JarEntryText $JarPath "META-INF/neoforge.mods.toml"
+    if ($null -eq $text) {
+        $text = Read-JarEntryText $JarPath "META-INF/mods.toml"
+    }
+    if ($null -eq $text) {
+        return @()
+    }
+
+    $owner = [regex]::Escape($OwnerModId)
+    $pattern = '(?ms)^\s*\[\[dependencies\.' + $owner + '\]\]\s*(.*?)(?=^\s*\[\[|\z)'
+    $builtIns = @("minecraft", "neoforge", "forge", "javafml")
+    $dependencies = @()
+
+    foreach ($match in [regex]::Matches($text, $pattern)) {
+        $body = $match.Groups[1].Value
+        if ($body -notmatch '(?m)^\s*modId\s*=\s*"([^"]+)"') {
+            continue
+        }
+
+        $depModId = $matches[1]
+        $required = ($body -match '(?mi)^\s*mandatory\s*=\s*true\s*$') -or ($body -match '(?mi)^\s*type\s*=\s*"REQUIRED"\s*$')
+        if (-not $required -or $builtIns -contains $depModId) {
+            continue
+        }
+
+        $versionRange = $null
+        if ($body -match '(?m)^\s*versionRange\s*=\s*"([^"]+)"') {
+            $versionRange = $matches[1]
+        }
+
+        $dependencies += [pscustomobject]@{
+            modId = $depModId
+            versionRange = $versionRange
+        }
+    }
+
+    return $dependencies
+}
+
+function Resolve-RequiredDependencySourceJar([object] $Dependency, [hashtable] $Properties) {
+    switch ($Dependency.modId) {
+        "patchouli" {
+            $patchouliVersion = $Properties["patchouliVersion"]
+            if ([string]::IsNullOrWhiteSpace($patchouliVersion)) {
+                throw "Cannot resolve Patchouli dependency: patchouliVersion is missing from gradle.properties"
+            }
+
+            $version = "$patchouliVersion-NEOFORGE"
+            $cacheRoot = Join-Path $env:USERPROFILE ".gradle\caches\modules-2\files-2.1\vazkii.patchouli\Patchouli\$version"
+            if (-not (Test-Path -LiteralPath $cacheRoot)) {
+                throw "Patchouli dependency cache directory not found: $cacheRoot"
+            }
+
+            $jarName = "Patchouli-$version.jar"
+            $matches = @(Get-ChildItem -LiteralPath $cacheRoot -Recurse -Filter $jarName)
+            if ($matches.Count -ne 1) {
+                $names = ($matches | ForEach-Object { $_.FullName }) -join ', '
+                throw "Expected exactly one Patchouli runtime jar named '$jarName'. Found $($matches.Count): $names"
+            }
+
+            return $matches[0]
+        }
+        default {
+            return $null
+        }
+    }
+}
+
 function Select-ProductionJar([string] $LibsDir, [string] $ExpectedVersion, [string] $ExpectedModId) {
     $excluded = '(sources|javadoc|api|dev|plain|test)'
     $candidates = @(Get-ChildItem -LiteralPath $LibsDir -Filter '*.jar' |
@@ -146,6 +215,7 @@ $selected = Select-ProductionJar $buildLibsFull $newVersion $modId
 $source = $selected.file
 $target = Join-Path $modsDirFull $source.Name
 $oldJars = @(Get-InstalledModJars $modsDirFull $modId)
+$requiredDependencies = @(Read-RequiredDependencies $source.FullName $modId)
 
 Write-Host "Mod loader: NeoForge"
 Write-Host "Mod id: $modId"
@@ -159,6 +229,17 @@ if ($oldJars.Count -eq 0) {
 } else {
     foreach ($old in $oldJars) {
         Write-Host "  $($old.file.FullName) [$($old.metadata.displayName) $($old.metadata.version)]"
+    }
+}
+Write-Host "Required runtime dependencies from embedded metadata:"
+if ($requiredDependencies.Count -eq 0) {
+    Write-Host "  <none>"
+} else {
+    foreach ($dependency in $requiredDependencies) {
+        $installed = @(Get-InstalledModJars $modsDirFull $dependency.modId)
+        $sourceJar = Resolve-RequiredDependencySourceJar $dependency $properties
+        $state = if ($installed.Count -gt 0) { "present" } else { "will copy" }
+        Write-Host "  $($dependency.modId) $($dependency.versionRange) - $state - $($sourceJar.FullName)"
     }
 }
 
@@ -181,6 +262,43 @@ $sourceInfo = Get-Item -LiteralPath $source.FullName
 $targetInfo = Get-Item -LiteralPath $target
 $remaining = @(Get-InstalledModJars $modsDirFull $modId)
 $targetMetadata = Read-NeoForgeMetadata $target
+$dependencyReports = @()
+
+foreach ($dependency in $requiredDependencies) {
+    $dependencySource = Resolve-RequiredDependencySourceJar $dependency $properties
+    $dependencyTarget = Join-Path $modsDirFull $dependencySource.Name
+    $dependencyInstalledBefore = @(Get-InstalledModJars $modsDirFull $dependency.modId)
+    $copiedDependency = $false
+
+    if ($dependencyInstalledBefore.Count -eq 0) {
+        Copy-Item -LiteralPath $dependencySource.FullName -Destination $dependencyTarget -Force
+        $copiedDependency = $true
+    } elseif ($dependencyInstalledBefore.Count -eq 1) {
+        $dependencyTarget = $dependencyInstalledBefore[0].file.FullName
+    } else {
+        $names = ($dependencyInstalledBefore | ForEach-Object { $_.file.FullName }) -join ', '
+        throw "Expected at most one installed jar for required dependency '$($dependency.modId)', found $($dependencyInstalledBefore.Count): $names"
+    }
+
+    $dependencyInstalled = @(Get-InstalledModJars $modsDirFull $dependency.modId)
+    if ($dependencyInstalled.Count -ne 1) {
+        throw "Expected exactly one installed jar for required dependency '$($dependency.modId)', found $($dependencyInstalled.Count)"
+    }
+
+    $dependencySourceHash = Get-FileHash -Algorithm SHA256 -LiteralPath $dependencySource.FullName
+    $dependencyTargetHash = Get-FileHash -Algorithm SHA256 -LiteralPath $dependencyInstalled[0].file.FullName
+    $dependencyReports += [ordered]@{
+        modId = $dependency.modId
+        versionRange = $dependency.versionRange
+        sourceJar = $dependencySource.FullName
+        installedJar = $dependencyInstalled[0].file.FullName
+        copied = $copiedDependency
+        sourceSha256 = $dependencySourceHash.Hash
+        installedSha256 = $dependencyTargetHash.Hash
+        hashMatch = ($dependencySourceHash.Hash -eq $dependencyTargetHash.Hash)
+        metadata = $dependencyInstalled[0].metadata
+    }
+}
 
 $report = [ordered]@{
     modLoader = "NeoForge"
@@ -199,6 +317,7 @@ $report = [ordered]@{
     hashMatch = ($sourceHash.Hash -eq $targetHash.Hash)
     remainingJarsForMod = @($remaining | ForEach-Object { $_.file.FullName })
     remainingJarCountForMod = $remaining.Count
+    requiredDependencies = $dependencyReports
     metadata = $targetMetadata
 }
 
@@ -214,10 +333,18 @@ if ($remaining.Count -ne 1) {
 if ($targetMetadata.modId -ne $modId -or $targetMetadata.version -ne $newVersion) {
     throw "Installed jar metadata mismatch"
 }
+foreach ($dependencyReport in $dependencyReports) {
+    if (-not $dependencyReport.hashMatch) {
+        throw "Installed required dependency '$($dependencyReport.modId)' hash mismatch"
+    }
+}
 
 Write-Host "Installed jar: $target"
 Write-Host "Source SHA-256: $($sourceHash.Hash)"
 Write-Host "Installed SHA-256: $($targetHash.Hash)"
 Write-Host "Hash match: true"
 Write-Host "Remaining jars for mod '$modId': $($remaining.Count)"
+foreach ($dependencyReport in $dependencyReports) {
+    Write-Host "Required dependency '$($dependencyReport.modId)': $($dependencyReport.installedJar) [hash match: $($dependencyReport.hashMatch)]"
+}
 Write-Host "Report: $reportPath"

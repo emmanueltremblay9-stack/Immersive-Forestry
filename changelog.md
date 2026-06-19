@@ -1,3 +1,9 @@
+## Immersive Forestry 2.10.2
+- Bug-hunt maintenance pass.
+  - Fixed `ModUtil.isModLoaded(modid, versionRange)` so it evaluates Maven version ranges with `VersionRange.containsVersion` instead of comparing against the raw range string.
+  - Hardened `install-mod.ps1` to read required dependency declarations from the built jar and verify/copy Patchouli into the same active Prism LAB mods directory.
+  - Updated validation docs to reflect the completed dedicated-server smoke test and the remaining client-launch gap.
+
 ## Immersive Forestry 2.10.1
 - Fork identity pass for Immersive Forestry.
   - Added unofficial fork branding and replacement-mod disclaimer.
