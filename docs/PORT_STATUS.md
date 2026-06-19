@@ -6,7 +6,7 @@ Branch: `immersive-forestry/1.21.1`
 
 Starting upstream commit: `1cd6cd4c05abf479ccb6085243fe13d02a95cb22`
 
-Current local commit: not yet committed at the time this file was written.
+Current local commit: `434ed28a410e8bd737acc709d6e9dfbd709d4fed`
 
 ## Versions
 
@@ -32,8 +32,14 @@ Current local commit: not yet committed at the time this file was written.
 | `.\gradlew.bat runData --console=plain` | 0 | Confirmed repeated drift before the fix. |
 | `.\gradlew.bat runData --console=plain` | 0 | Post-fix datagen passed and rewrote the stabilized language file once. |
 | `.\gradlew.bat runData --console=plain` | 0 | Post-fix second datagen passed with `written: 0`. |
+| `.\gradlew.bat clean build --console=plain` | 0 | Fork-branded runtime jar, sources jar, API jar, and javadoc jar built. |
+| `.\gradlew.bat runData --console=plain` | 0 | Milestone datagen passed after clean build with no generated-resource drift. |
+| `git diff --check` | 0 | No whitespace errors. |
+| `.\install-mod.ps1 -SkipBuild` | 0 | Installed verified production jar into the NeoForge 1.21.1 Prism LAB mods directory. |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\validate-run-server-rcon.ps1` | 0 | Dedicated server started, accepted RCON stop, saved all dimensions, and exited cleanly. |
 
-Full logs are retained in ignored `.gradle/codex-baseline`.
+Full build/datagen logs are retained in ignored `.gradle/codex-baseline`.
+Runtime server validation logs are retained in ignored `.gradle/codex-runtime`.
 
 ## Current Build Result
 
@@ -41,8 +47,9 @@ Clean compile passes.
 
 Full build passes.
 
-Runtime jar output after the version bump is expected under `build/libs` after
-the next clean build.
+Runtime jar output after the version bump:
+
+- `build/libs/immersive-forestry-1.21.1-2.10.1.jar`
 
 ## Current Datagen Result
 
@@ -54,16 +61,17 @@ for translation`. The command still exits 0.
 
 ## Current Server Result
 
-Dedicated server validation has not been completed yet.
+Dedicated server validation passed using `tools/validate-run-server-rcon.ps1`.
+
+Evidence:
+
+- Startup marker: `Done (1.368s)! For help, type "help"`
+- RCON response: `Stopping the server`
+- Shutdown markers: `Stopping server`, `Saving worlds`, and `ThreadedAnvilChunkStorage: All dimensions are saved`
+- Gradle/server exit code: 0
 
 ## Next Concrete Blocker
 
-Run milestone validation after the fork docs and metadata are committed:
-
-1. `.\gradlew.bat clean build --console=plain`
-2. `.\gradlew.bat runData --console=plain`
-3. `git diff --check`
-4. Dedicated server launch validation with clean shutdown.
-
 Gameplay parity is not complete until the parity matrix rows have runtime and
-test evidence.
+test evidence. Client launch validation is still separate from the dedicated
+server smoke test.
