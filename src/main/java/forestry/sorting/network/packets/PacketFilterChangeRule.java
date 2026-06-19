@@ -5,13 +5,12 @@ import forestry.api.IForestryApi;
 import forestry.api.genetics.filter.IFilterRuleType;
 import forestry.core.network.PacketIdServer;
 import forestry.core.tiles.TileUtil;
+import forestry.core.utils.NetworkUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-
-import java.util.Objects;
 
 public record PacketFilterChangeRule(BlockPos pos, Direction facing,
 									 IFilterRuleType rule) implements CustomPacketPayload {
@@ -22,12 +21,12 @@ public record PacketFilterChangeRule(BlockPos pos, Direction facing,
 
 	public static void encode(RegistryFriendlyByteBuf buffer, PacketFilterChangeRule msg) {
 		buffer.writeBlockPos(msg.pos);
-		buffer.writeShort(msg.facing.get3DDataValue());
+		NetworkUtil.writeDirection(buffer, msg.facing);
 		buffer.writeShort(IForestryApi.INSTANCE.getFilterManager().getId(msg.rule));
 	}
 
 	public static PacketFilterChangeRule decode(RegistryFriendlyByteBuf buffer) {
-		return new PacketFilterChangeRule(buffer.readBlockPos(), Direction.VALUES[buffer.readShort()], Objects.requireNonNull(IForestryApi.INSTANCE.getFilterManager().getRule(buffer.readShort())));
+		return new PacketFilterChangeRule(buffer.readBlockPos(), NetworkUtil.readDirection(buffer), IForestryApi.INSTANCE.getFilterManager().getRuleOrDefault(buffer.readShort()));
 	}
 
 	public static void handle(PacketFilterChangeRule msg, ServerPlayer player) {

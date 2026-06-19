@@ -73,7 +73,12 @@ public class ItemResearchNote extends ItemForestry {
 
 	@Nullable
 	private static IMutation<?> getEncodedMutation(CompoundTag compound) {
-		ISpeciesType<?, ?> type = IForestryApi.INSTANCE.getGeneticManager().getSpeciesTypeSafe(ResourceLocation.parse(compound.getString(TYPE_KEY)));
+		ResourceLocation typeId = ResourceLocation.tryParse(compound.getString(TYPE_KEY));
+		if (typeId == null) {
+			return null;
+		}
+
+		ISpeciesType<?, ?> type = IForestryApi.INSTANCE.getGeneticManager().getSpeciesTypeSafe(typeId);
 		if (type == null) {
 			return null;
 		}

@@ -46,17 +46,18 @@ public class FeatureEbony extends FeatureTree {
 
 	@Override
 	protected void generateLeaves(IGenome genome, LevelAccessor level, RandomSource rand, TreeBlockTypeLeaf leaf, TreeContour contour, BlockPos startPos) {
+		int girth = Math.max(1, this.girth);
 		for (int times = 0; times < 2 * this.height; times++) {
-			int h = 2 * this.girth + rand.nextInt(this.height - this.girth);
+			int h = 2 * girth + rand.nextInt(Math.max(1, this.height - girth));
 			if (rand.nextBoolean() && h < this.height / 2) {
 				h = this.height / 2 + rand.nextInt(this.height / 2);
 			}
 
-			int x_off = rand.nextInt(this.girth);
-			int y_off = rand.nextInt(this.girth);
+			int x_off = rand.nextInt(girth);
+			int y_off = rand.nextInt(girth);
 
 			BlockPos center = startPos.offset(x_off, h, y_off);
-			int radius = 1 + rand.nextInt(this.girth);
+			int radius = 1 + rand.nextInt(girth);
 			FeatureHelper.generateSphere(level, center, radius, leaf, FeatureHelper.EnumReplaceMode.AIR, contour);
 		}
 	}

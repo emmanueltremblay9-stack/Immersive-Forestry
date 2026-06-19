@@ -8,6 +8,7 @@ import forestry.compat.curios.client.CuriosClientHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 @ForestryModule
@@ -15,6 +16,16 @@ public class ModuleCurios implements IForestryModule {
 	@Override
 	public ResourceLocation getId() {
 		return ForestryModuleIds.CURIOS;
+	}
+
+	@Override
+	public List<String> getModDependencies() {
+		return List.of("curios");
+	}
+
+	@Override
+	public List<ResourceLocation> getModuleDependencies() {
+		return List.of(ForestryModuleIds.CORE);
 	}
 
 	@Override

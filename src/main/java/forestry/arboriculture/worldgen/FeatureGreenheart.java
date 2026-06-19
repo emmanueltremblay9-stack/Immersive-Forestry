@@ -38,7 +38,7 @@ public class FeatureGreenheart extends FeatureTree {
 		if (this.height > 10) {
 			// Add some smaller twigs below for flavour
 			for (int times = 0; times < this.height / 4; times++) {
-				int h = 10 + rand.nextInt(this.height - 10);
+				int h = 10 + rand.nextInt(Math.max(1, this.height - 10));
 				if (rand.nextBoolean() && h < this.height / 2) {
 					h = this.height / 2 + rand.nextInt(this.height / 2);
 				}

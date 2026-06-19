@@ -46,10 +46,17 @@ public class EscritoireGameBoard implements INbtWritable, IStreamable {
 				for (int j = 0; j < this.tokenCount; ++j) {
 					CompoundTag CompoundNBT2 = list.getCompound(j);
 					int index = CompoundNBT2.getByte("Slot");
-					tokens[index] = new EscritoireGameToken(CompoundNBT2);
+					if (index >= 0 && index < tokens.length) {
+						tokens[index] = new EscritoireGameToken(CompoundNBT2);
+					}
 				}
 
-				Collections.addAll(this.gameTokens, tokens);
+				for (EscritoireGameToken token : tokens) {
+					if (token != null) {
+						this.gameTokens.add(token);
+					}
+				}
+				this.tokenCount = this.gameTokens.size();
 			}
 		}
 	}
@@ -77,7 +84,7 @@ public class EscritoireGameBoard implements INbtWritable, IStreamable {
 	@Nullable
 	public EscritoireGameToken getToken(int index) {
 		// todo figure out why tokenCount is out of sync with gameTokens
-		if (index >= this.tokenCount || index >= this.gameTokens.size()) {
+		if (index < 0 || index >= this.tokenCount || index >= this.gameTokens.size()) {
 			return null;
 		}
 		return this.gameTokens.get(index);
@@ -129,6 +136,9 @@ public class EscritoireGameBoard implements INbtWritable, IStreamable {
 
 	public void probe() {
 		List<EscritoireGameToken> tokens = getUnrevealedTokens();
+		if (tokens.isEmpty()) {
+			return;
+		}
 		int index = rand.nextInt(tokens.size());
 
 		EscritoireGameToken token = tokens.get(index);
@@ -225,15 +235,20 @@ public class EscritoireGameBoard implements INbtWritable, IStreamable {
 
 	@Override
 	public void readData(RegistryFriendlyByteBuf data) {
-		this.tokenCount = data.readVarInt();
-		NetworkUtil.readStreamables(data, this.gameTokens, EscritoireGameToken::new);
+		this.tokenCount = readTokenCount(data.readVarInt());
+		NetworkUtil.readStreamables(data, this.gameTokens, EscritoireGameToken::new, TOKEN_COUNT_MAX);
+		this.tokenCount = Math.min(this.tokenCount, this.gameTokens.size());
 	}
 
 	public void readData(FriendlyByteBuf data) {
-		this.tokenCount = data.readVarInt();
+		this.tokenCount = readTokenCount(data.readVarInt());
 		this.gameTokens.clear();
 		for (int i = 0; i < this.tokenCount; i++) {
 			this.gameTokens.add(new EscritoireGameToken(data));
 		}
+	}
+
+	private static int readTokenCount(int tokenCount) {
+		return tokenCount >= 0 && tokenCount <= TOKEN_COUNT_MAX ? tokenCount : 0;
 	}
 }

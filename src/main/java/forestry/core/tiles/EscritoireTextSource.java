@@ -50,6 +50,12 @@ public class EscritoireTextSource {
 
 	private static Component getRandomNote(Notes level) {
 		List<Component> candidates = researchNotes.get(level);
+		if (candidates.isEmpty() && level != Notes.empty) {
+			candidates = researchNotes.get(Notes.empty);
+		}
+		if (candidates.isEmpty()) {
+			return Component.translatable("for.gui.escritoire.instructions");
+		}
 		int index = random.nextInt(candidates.size());
 		return candidates.get(index);
 	}
@@ -76,6 +82,6 @@ public class EscritoireTextSource {
 			case EMPTY:
 				return Notes.empty;
 		}
-		return null;
+		return Notes.empty;
 	}
 }

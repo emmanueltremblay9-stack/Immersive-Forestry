@@ -580,7 +580,8 @@ public class Bee extends IndividualLiving<IBeeSpecies, IBee, IBeeSpeciesType> im
 
 	// todo reimplement beekeeping mode through config
 	public static Vec3i getAdjustedTerritory(IGenome genome, IBeeModifier beeModifier) {
-		return beeModifier.modifyTerritory(genome, genome.getActiveValue(BeeChromosomes.TERRITORY));
+		Vec3i area = beeModifier.modifyTerritory(genome, genome.getActiveValue(BeeChromosomes.TERRITORY));
+		return new Vec3i(Math.max(1, area.getX()), Math.max(1, area.getY()), Math.max(1, area.getZ()));
 	}
 
 	private static int getAdjustedPollination(IGenome genome, IBeeModifier beeModifier) {

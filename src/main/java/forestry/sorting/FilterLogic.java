@@ -77,10 +77,10 @@ public class FilterLogic implements IFilterLogic {
 			for (int j = 0; j < 3; j++) {
 				AlleleFilter filter = new AlleleFilter();
 				if (data.contains("GenomeFilterS" + i + "-" + j + "-" + 0)) {
-					filter.activeSpecies = SpeciesUtil.getAnySpecies(ResourceLocation.parse(data.getString("GenomeFilterS" + i + "-" + j + "-" + 0)));
+					filter.activeSpecies = readSpeciesFilter(data.getString("GenomeFilterS" + i + "-" + j + "-" + 0));
 				}
 				if (data.contains("GenomeFilterS" + i + "-" + j + "-" + 1)) {
-					filter.inactiveSpecies = SpeciesUtil.getAnySpecies(ResourceLocation.parse(data.getString("GenomeFilterS" + i + "-" + j + "-" + 1)));
+					filter.inactiveSpecies = readSpeciesFilter(data.getString("GenomeFilterS" + i + "-" + j + "-" + 1));
 				}
 				this.genomeFilter[i][j] = filter;
 			}
@@ -101,7 +101,8 @@ public class FilterLogic implements IFilterLogic {
 
 	public static void writeFilterRules(FriendlyByteBuf buffer, IFilterRuleType[] filterRules) {
 		for (IFilterRuleType filterRule : filterRules) {
-			buffer.writeShort(IForestryApi.INSTANCE.getFilterManager().getId(filterRule));
+			IFilterRuleType rule = filterRule != null ? filterRule : IForestryApi.INSTANCE.getFilterManager().getDefaultRule();
+			buffer.writeShort(IForestryApi.INSTANCE.getFilterManager().getId(rule));
 		}
 	}
 
@@ -133,7 +134,7 @@ public class FilterLogic implements IFilterLogic {
 	public static IFilterRuleType[] readFilterRules(FriendlyByteBuf buffer) {
 		IFilterRuleType[] filterRules = new IFilterRuleType[6];
 		for (int i = 0; i < 6; i++) {
-			filterRules[i] = IForestryApi.INSTANCE.getFilterManager().getRule(buffer.readShort());
+			filterRules[i] = IForestryApi.INSTANCE.getFilterManager().getRuleOrDefault(buffer.readShort());
 		}
 
 		return filterRules;
@@ -206,7 +207,8 @@ public class FilterLogic implements IFilterLogic {
 	}
 
 	public IFilterRuleType getRule(Direction facing) {
-		return this.filterRules[facing.ordinal()];
+		IFilterRuleType rule = this.filterRules[facing.ordinal()];
+		return rule != null ? rule : IForestryApi.INSTANCE.getFilterManager().getDefaultRule();
 	}
 
 	public boolean setRule(Direction facing, IFilterRuleType rule) {
@@ -219,6 +221,9 @@ public class FilterLogic implements IFilterLogic {
 
 	@Nullable
 	public AlleleFilter getGenomeFilter(Direction facing, int index) {
+		if (!isValidGenomeFilterIndex(index)) {
+			return null;
+		}
 		return this.genomeFilter[facing.ordinal()][index];
 	}
 
@@ -232,6 +237,9 @@ public class FilterLogic implements IFilterLogic {
 	}
 
 	public boolean setGenomeFilter(Direction facing, int index, boolean active, @Nullable ISpecies<?> allele) {
+		if (!isValidGenomeFilterIndex(index)) {
+			return false;
+		}
 		AlleleFilter filter = this.genomeFilter[facing.ordinal()][index];
 		if (filter == null) {
 			filter = this.genomeFilter[facing.ordinal()][index] = new AlleleFilter();
@@ -245,6 +253,16 @@ public class FilterLogic implements IFilterLogic {
 			filter.inactiveSpecies = allele;
 		}
 		return set;
+	}
+
+	private static boolean isValidGenomeFilterIndex(int index) {
+		return index >= 0 && index < 3;
+	}
+
+	@Nullable
+	private static ISpecies<?> readSpeciesFilter(String speciesId) {
+		ResourceLocation id = ResourceLocation.tryParse(speciesId);
+		return id == null ? null : SpeciesUtil.getAnySpecies(id);
 	}
 
 	@Override

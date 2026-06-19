@@ -37,7 +37,7 @@ public class RecipeMemory implements INbtWritable, IStreamable {
 
 		ListTag memoryNbt = nbt.getList("RecipeMemory", Tag.TAG_COMPOUND);
 
-		for (int j = 0; j < memoryNbt.size(); ++j) {
+		for (int j = 0; j < memoryNbt.size() && this.memorizedRecipes.size() < CAPACITY; ++j) {
 			CompoundTag recipeNbt = memoryNbt.getCompound(j);
 			MemorizedRecipe recipe = new MemorizedRecipe(recipeNbt, registries);
 
@@ -130,7 +130,7 @@ public class RecipeMemory implements INbtWritable, IStreamable {
 
 	public void toggleLock(long worldTime, int recipeIndex) {
 		this.lastUpdate = worldTime;
-		if (this.memorizedRecipes.size() > recipeIndex) {
+		if (recipeIndex >= 0 && recipeIndex < this.memorizedRecipes.size()) {
 			this.memorizedRecipes.get(recipeIndex).toggleLock();
 		}
 	}
@@ -169,7 +169,7 @@ public class RecipeMemory implements INbtWritable, IStreamable {
 
 	@Override
 	public void readData(RegistryFriendlyByteBuf buffer) {
-		NetworkUtil.readStreamables(buffer, this.memorizedRecipes, MemorizedRecipe::new);
+		NetworkUtil.readStreamables(buffer, this.memorizedRecipes, MemorizedRecipe::new, CAPACITY);
 	}
 
 	public void copy(RecipeMemory memory) {

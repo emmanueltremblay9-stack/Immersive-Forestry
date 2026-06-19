@@ -5,6 +5,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import forestry.Forestry;
 import forestry.api.IForestryApi;
 import forestry.api.apiculture.genetics.BeeLifeStage;
 import forestry.api.apiculture.genetics.IBee;
@@ -64,7 +65,7 @@ public class ApiaristPoolElement extends SinglePoolElement {
 	public void handleDataMarker(LevelAccessor level, StructureTemplate.StructureBlockInfo info, BlockPos pos, Rotation rotation, RandomSource random, BoundingBox box) {
 		// yes this is nullable, shut up intellij
 		if (info.nbt() != null) {
-			if (StructureMode.valueOf(info.nbt().getString("mode")) == StructureMode.DATA) {
+			if (StructureMode.DATA.name().equals(info.nbt().getString("mode"))) {
 				String marker = info.nbt().getString("metadata");
 
 				if ("apiary".equals(marker)) {
@@ -120,8 +121,17 @@ public class ApiaristPoolElement extends SinglePoolElement {
 		if (candidates.isEmpty()) {
 			// if no candidates matches the given climate, pick a random common bee
 			ImmutableList<VillageHive> commons = manager.getCommonVillageHives();
+			if (commons.isEmpty()) {
+				Forestry.LOGGER.warn("No village hive bees are registered; falling back to the default bee species for village apiaries");
+				return createQueen(type.getDefaultSpecies(), Map.of());
+			}
+
 			VillageHive hive = commons.get(random.nextInt(commons.size()));
-			IBeeSpecies species = type.getSpecies(hive.speciesId());
+			IBeeSpecies species = type.getSpeciesSafe(hive.speciesId());
+			if (species == null) {
+				Forestry.LOGGER.warn("Village hive bee species {} is not registered; falling back to the default bee species", hive.speciesId());
+				return createQueen(type.getDefaultSpecies(), Map.of());
+			}
 			return createQueen(species, hive.alleles());
 		} else {
 			// pick random candidate
@@ -134,7 +144,11 @@ public class ApiaristPoolElement extends SinglePoolElement {
 		// collect list of candidates that can work in this climate
 		ArrayList<Pair<IBeeSpecies, Map<IChromosome<?>, IAllele>>> candidates = new ArrayList<>();
 		for (VillageHive hive : pool) {
-			IBeeSpecies species = type.getSpecies(hive.speciesId());
+			IBeeSpecies species = type.getSpeciesSafe(hive.speciesId());
+			if (species == null) {
+				Forestry.LOGGER.warn("Skipping village hive bee species {} because it is not registered", hive.speciesId());
+				continue;
+			}
 			IGenome defaultGenome = species.getDefaultGenome();
 
 			// check temperature and humidity

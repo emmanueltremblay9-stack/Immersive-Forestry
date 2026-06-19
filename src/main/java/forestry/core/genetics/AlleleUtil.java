@@ -15,7 +15,7 @@ public class AlleleUtil {
 		if (idString.isEmpty()) {
 			return null;
 		}
-		ResourceLocation id = ResourceLocation.parse(idString);
-		return speciesType.getSpecies(id);
+		ResourceLocation id = ResourceLocation.tryParse(idString);
+		return id == null ? null : speciesType.getSpeciesSafe(id);
 	}
 }

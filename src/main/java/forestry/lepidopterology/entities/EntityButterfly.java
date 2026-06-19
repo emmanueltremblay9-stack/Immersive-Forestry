@@ -179,15 +179,15 @@ public class EntityButterfly extends PathfinderMob implements IEntityButterfly {
 
 		Tag pollenNbt = nbt.get(NBT_POLLEN);
 		if (pollenNbt != null && nbt.contains(NBT_POLLEN_TYPE)) {
-			IPollenType<?> type = IForestryApi.INSTANCE.getPollenManager().getPollenType(ResourceLocation.parse(nbt.getString(NBT_POLLEN_TYPE)));
+			ResourceLocation pollenTypeId = ResourceLocation.tryParse(nbt.getString(NBT_POLLEN_TYPE));
+			IPollenType<?> type = pollenTypeId == null ? null : IForestryApi.INSTANCE.getPollenManager().getPollenType(pollenTypeId);
 
 			if (type != null) {
 				this.pollen = type.readNbt(pollenNbt);
 			}
 		}
 
-		EnumButterflyState butterflyState = EnumButterflyState.VALUES[nbt.getByte(NBT_STATE)];
-		setState(butterflyState);
+		setState(readState(nbt.getByte(NBT_STATE)));
         this.exhaustion = nbt.getInt(NBT_EXHAUSTION);
 		BlockPos home = BlockPos.of(nbt.getLong(NBT_HOME));
 		restrictTo(home, ModuleLepidopterology.maxDistance);
@@ -485,7 +485,8 @@ public class EntityButterfly extends PathfinderMob implements IEntityButterfly {
 		if (level().isClientSide) {
 			if (this.species == null) {
 				String speciesUid = this.entityData.get(DATAWATCHER_ID_SPECIES);
-				IButterflySpecies species = SpeciesUtil.BUTTERFLY_TYPE.get().getSpeciesSafe(ResourceLocation.parse(speciesUid));
+				ResourceLocation speciesId = ResourceLocation.tryParse(speciesUid);
+				IButterflySpecies species = speciesId == null ? null : SpeciesUtil.BUTTERFLY_TYPE.get().getSpeciesSafe(speciesId);
 
 				if (species != null) {
 					this.species = species;
@@ -496,7 +497,7 @@ public class EntityButterfly extends PathfinderMob implements IEntityButterfly {
 
 			byte stateOrdinal = this.entityData.get(DATAWATCHER_ID_STATE);
 			if (this.state.ordinal() != stateOrdinal) {
-				setState(EnumButterflyState.VALUES[stateOrdinal]);
+				setState(readState(stateOrdinal));
 			}
 		}
 
@@ -526,6 +527,10 @@ public class EntityButterfly extends PathfinderMob implements IEntityButterfly {
 		if (this.cooldownMate > 0) {
             this.cooldownMate--;
 		}
+	}
+
+	private static EnumButterflyState readState(byte ordinal) {
+		return ordinal >= 0 && ordinal < EnumButterflyState.VALUES.length ? EnumButterflyState.VALUES[ordinal] : DEFAULT_STATE;
 	}
 
 	@Override

@@ -32,6 +32,10 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class NetworkUtil {
+	private static final int MAX_ITEM_STACKS = 512;
+	private static final int MAX_STREAMABLES = 512;
+	private static final int MAX_SHORT_ARRAY_LENGTH = 1024;
+
 	public static void sendToPlayersTrackingPos(CustomPacketPayload packet, BlockPos pos, ServerLevel level) {
 		PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(pos), packet);
 	}
@@ -85,7 +89,7 @@ public class NetworkUtil {
 	}
 
 	public static NonNullList<ItemStack> readItemStacks(RegistryFriendlyByteBuf buffer) {
-		int stackCount = buffer.readVarInt();
+		int stackCount = readCollectionSize(buffer, MAX_ITEM_STACKS, "item stack list");
 		NonNullList<ItemStack> itemStacks = NonNullList.create();
 		for (int i = 0; i < stackCount; i++) {
 			itemStacks.add(ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer));
@@ -104,7 +108,7 @@ public class NetworkUtil {
 	}
 
 	public static void readInventory(RegistryFriendlyByteBuf buffer, Container inventory) {
-		int size = buffer.readVarInt();
+		int size = readCollectionSize(buffer, inventory.getContainerSize(), "inventory");
 
 		for (int i = 0; i < size; i++) {
 			ItemStack stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
@@ -118,8 +122,14 @@ public class NetworkUtil {
 	}
 
 	public static <T extends Enum<T>> T readEnum(FriendlyByteBuf buffer, T[] enumValues) {
-		Preconditions.checkArgument(enumValues.length < Byte.MAX_VALUE);
-		return enumValues[buffer.readByte()];
+		Preconditions.checkArgument(enumValues.length > 0);
+		return readEnum(buffer, enumValues, enumValues[0]);
+	}
+
+	public static <T extends Enum<T>> T readEnum(FriendlyByteBuf buffer, T[] enumValues, T fallback) {
+		Preconditions.checkArgument(enumValues.length > 0 && enumValues.length < Byte.MAX_VALUE);
+		int ordinal = buffer.readByte();
+		return ordinal >= 0 && ordinal < enumValues.length ? enumValues[ordinal] : fallback;
 	}
 
 	public static void writeStreamable(RegistryFriendlyByteBuf buffer, @Nullable IStreamable streamable) {
@@ -151,12 +161,18 @@ public class NetworkUtil {
 	}
 
 	public static <T extends IStreamable> void readStreamables(RegistryFriendlyByteBuf buffer, List<T> outputList, Function<RegistryFriendlyByteBuf, T> factory) {
+		readStreamables(buffer, outputList, factory, MAX_STREAMABLES);
+	}
+
+	public static <T extends IStreamable> void readStreamables(RegistryFriendlyByteBuf buffer, List<T> outputList, Function<RegistryFriendlyByteBuf, T> factory, int maxLength) {
 		outputList.clear();
-		int length = buffer.readVarInt();
+		int length = readCollectionSize(buffer, maxLength, "streamable list");
 		if (length > 0) {
 			for (int i = 0; i < length; i++) {
 				T streamable = readStreamable(buffer, factory);
-				outputList.add(streamable);
+				if (streamable != null) {
+					outputList.add(streamable);
+				}
 			}
 		}
 	}
@@ -195,15 +211,24 @@ public class NetworkUtil {
 
 	public static IClimateProvider readClimateState(RegistryFriendlyByteBuf buffer) {
 		if (buffer.readBoolean()) {
-			return new ClimateState(TemperatureType.VALUES.get(buffer.readByte()), HumidityType.VALUES.get(buffer.readByte()));
+			int temperature = buffer.readByte();
+			int humidity = buffer.readByte();
+			if (temperature >= 0 && temperature < TemperatureType.VALUES.size() && humidity >= 0 && humidity < HumidityType.VALUES.size()) {
+				return new ClimateState(TemperatureType.VALUES.get(temperature), HumidityType.VALUES.get(humidity));
+			}
 		} else {
 			return IForestryApi.INSTANCE.getClimateManager().createDummyClimateProvider();
 		}
+		return IForestryApi.INSTANCE.getClimateManager().createDummyClimateProvider();
 	}
 
 	public static IClimateProvider readClimateState(FriendlyByteBuf buffer) {
 		if (buffer.readBoolean()) {
-			return new ClimateState(TemperatureType.VALUES.get(buffer.readByte()), HumidityType.VALUES.get(buffer.readByte()));
+			int temperature = buffer.readByte();
+			int humidity = buffer.readByte();
+			if (temperature >= 0 && temperature < TemperatureType.VALUES.size() && humidity >= 0 && humidity < HumidityType.VALUES.size()) {
+				return new ClimateState(TemperatureType.VALUES.get(temperature), HumidityType.VALUES.get(humidity));
+			}
 		}
 		return IForestryApi.INSTANCE.getClimateManager().createDummyClimateProvider();
 	}
@@ -236,11 +261,19 @@ public class NetworkUtil {
 	}
 
 	public static short[] readShortArray(FriendlyByteBuf buffer) {
-		short[] array = new short[buffer.readVarInt()];
+		short[] array = new short[readCollectionSize(buffer, MAX_SHORT_ARRAY_LENGTH, "short array")];
 		for (int i = 0; i < array.length; i++) {
 			array[i] = buffer.readShort();
 		}
 		return array;
+	}
+
+	private static int readCollectionSize(FriendlyByteBuf buffer, int maxLength, String type) {
+		int length = buffer.readVarInt();
+		if (length < 0 || length > maxLength) {
+			throw new IllegalArgumentException("Invalid " + type + " length: " + length);
+		}
+		return length;
 	}
 
 	public static void sendRecipeClick(int mouseButton, int recipeIndex) {

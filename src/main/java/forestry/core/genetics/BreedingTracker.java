@@ -107,9 +107,16 @@ public abstract class BreedingTracker extends SavedData implements IBreedingTrac
 	@OverridingMethodsMustInvokeSuper
 	@Override
 	public void readFromNbt(CompoundTag nbt) {
-		readValuesFromNBT(nbt, value -> this.discoveredSpecies.add(ResourceLocation.parse(value)), SPECIES_KEY);
+		readValuesFromNBT(nbt, this::readDiscoveredSpecies, SPECIES_KEY);
 		readValuesFromNBT(nbt, this.discoveredMutations::add, MUTATIONS_KEY);
 		readValuesFromNBT(nbt, this.researchedMutations::add, RESEARCHED_KEY);
+	}
+
+	private void readDiscoveredSpecies(String value) {
+		ResourceLocation id = ResourceLocation.tryParse(value);
+		if (id != null) {
+			this.discoveredSpecies.add(id);
+		}
 	}
 
 	// helper method to call the three writeValuesToNbt

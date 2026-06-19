@@ -223,7 +223,7 @@ public class BackpackItem extends WithScreenItem implements IColoredItem {
 			return BackpackMode.NEUTRAL;
 		}
 
-		int meta = Mth.clamp(backpack.getDamageValue(), 0, 3);
+		int meta = Mth.clamp(backpack.getDamageValue(), 0, BackpackMode.VALUES.length - 1);
 
 		return BackpackMode.VALUES[meta];
 	}

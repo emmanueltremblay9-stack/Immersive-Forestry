@@ -67,7 +67,7 @@ public class EscritoireGame implements INbtWritable, INbtReadable, IStreamable {
 
 		if (nbt.contains("Status")) {
 			int statusOrdinal = nbt.getInt("Status");
-            this.status = Status.values()[statusOrdinal];
+            this.status = readStatus(statusOrdinal);
 		}
 
         this.lastUpdate = System.currentTimeMillis();
@@ -91,13 +91,13 @@ public class EscritoireGame implements INbtWritable, INbtReadable, IStreamable {
 	public void readData(RegistryFriendlyByteBuf data) {
         this.bountyLevel = data.readInt();
         this.gameBoard.readData(data);
-        this.status = NetworkUtil.readEnum(data, Status.VALUES);
+        this.status = NetworkUtil.readEnum(data, Status.VALUES, Status.EMPTY);
 	}
 
 	public void readData(FriendlyByteBuf data) {
         this.bountyLevel = data.readInt();
         this.gameBoard.readData(data);
-        this.status = NetworkUtil.readEnum(data, Status.VALUES);
+        this.status = NetworkUtil.readEnum(data, Status.VALUES, Status.EMPTY);
 	}
 
 	/* INTERACTION */
@@ -173,5 +173,9 @@ public class EscritoireGame implements INbtWritable, INbtReadable, IStreamable {
 		int samples = this.gameBoard.getTokenCount() / 4;
 		samples = Math.max(samples, 2);
 		return Math.min(samples, slotCount);
+	}
+
+	private static Status readStatus(int ordinal) {
+		return ordinal >= 0 && ordinal < Status.VALUES.length ? Status.VALUES[ordinal] : Status.EMPTY;
 	}
 }

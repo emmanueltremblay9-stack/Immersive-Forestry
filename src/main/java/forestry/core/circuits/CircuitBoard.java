@@ -30,7 +30,9 @@ public class CircuitBoard implements ICircuitBoard {
 	}
 
 	public CircuitBoard(CompoundTag compound) {
-        this.type = EnumCircuitBoardType.values()[compound.getShort("T")];
+        EnumCircuitBoardType[] types = EnumCircuitBoardType.values();
+        int typeIndex = compound.getShort("T");
+        this.type = typeIndex >= 0 && typeIndex < types.length ? types[typeIndex] : EnumCircuitBoardType.BASIC;
 
 		// Layout
 		ICircuitLayout layout = null;

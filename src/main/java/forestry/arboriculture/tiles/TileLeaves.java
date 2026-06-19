@@ -48,7 +48,6 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 import javax.annotation.Nullable;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Objects;
 
 public class TileLeaves extends TileTreeContainer implements IFruitBearer, IButterflyNursery, IRipeningPacketReceiver, IBiomeProvider, ISpectacleBlock {
 	private static final String NBT_RIPENING = "RT";
@@ -329,10 +328,9 @@ public class TileLeaves extends TileTreeContainer implements IFruitBearer, IButt
 		data.writeByte(leafState);
 
 		if (hasFruit) {
-			String fruitAlleleUID = genome.getActiveAllele(TreeChromosomes.FRUIT).alleleId().toString();
 			int colourFruits = getFruitColour();
 
-			data.writeResourceLocation(ResourceLocation.parse(fruitAlleleUID));
+			data.writeResourceLocation(genome.getActiveAllele(TreeChromosomes.FRUIT).alleleId());
 			data.writeInt(colourFruits);
 		}
 
@@ -373,7 +371,10 @@ public class TileLeaves extends TileTreeContainer implements IFruitBearer, IButt
 
 			// Fruit (used as both active and inactive)
 			if (fruitId != null) {
-				alleles.put(TreeChromosomes.FRUIT, AllelePair.both(Objects.requireNonNull(ForestryAlleles.REGISTRY.getAllele(fruitId))));
+				IAllele fruitAllele = ForestryAlleles.REGISTRY.getAllele(fruitId);
+				if (fruitAllele != null) {
+					alleles.put(TreeChromosomes.FRUIT, AllelePair.both(fruitAllele));
+				}
 			}
 
 			// Effect (active and inactive are separate since they can stack)

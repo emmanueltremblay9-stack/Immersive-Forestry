@@ -57,11 +57,18 @@ public class EscritoireGameToken implements INbtWritable, IStreamable {
 	}
 
 	private void setTokenSpecies(ResourceLocation typeId, ResourceLocation speciesId) {
-		if (this.tokenType != null && typeId == this.tokenType.id()) {
-			setTokenSpecies(this.tokenType.getSpecies(speciesId));
+		ISpecies<?> species = null;
+		if (this.tokenType != null && typeId.equals(this.tokenType.id())) {
+			species = this.tokenType.getSpeciesSafe(speciesId);
 		} else {
-			ISpeciesType<?, ?> type = IForestryApi.INSTANCE.getGeneticManager().getSpeciesType(typeId);
-			setTokenSpecies(type.getSpecies(speciesId));
+			ISpeciesType<?, ?> type = IForestryApi.INSTANCE.getGeneticManager().getSpeciesTypeSafe(typeId);
+			if (type != null) {
+				species = type.getSpeciesSafe(speciesId);
+			}
+		}
+
+		if (species != null) {
+			setTokenSpecies(species);
 		}
 	}
 
@@ -157,14 +164,18 @@ public class EscritoireGameToken implements INbtWritable, IStreamable {
 	private void readFromTag(CompoundTag nbt) {
 		if (nbt.contains("state")) {
 			int stateOrdinal = nbt.getInt("state");
-			this.state = State.VALUES[stateOrdinal];
+			this.state = readState(stateOrdinal);
 		}
 
 		String tokenSpecies = nbt.getString(NBT_TOKEN_SPECIES);
 		String tokenType = nbt.getString(NBT_TOKEN_TYPE);
 
 		if (!tokenSpecies.isEmpty() && !tokenType.isEmpty()) {
-			setTokenSpecies(ResourceLocation.parse(tokenType), ResourceLocation.parse(tokenSpecies));
+			ResourceLocation typeId = ResourceLocation.tryParse(tokenType);
+			ResourceLocation speciesId = ResourceLocation.tryParse(tokenSpecies);
+			if (typeId != null && speciesId != null) {
+				setTokenSpecies(typeId, speciesId);
+			}
 		}
 	}
 
@@ -190,11 +201,15 @@ public class EscritoireGameToken implements INbtWritable, IStreamable {
 	}
 
 	public void readData(FriendlyByteBuf data) {
-        this.state = NetworkUtil.readEnum(data, State.VALUES);
+        this.state = NetworkUtil.readEnum(data, State.VALUES, State.UNREVEALED);
 		if (data.readBoolean()) {
 			ResourceLocation speciesId = data.readResourceLocation();
 			ResourceLocation typeId = data.readResourceLocation();
 			setTokenSpecies(typeId, speciesId);
 		}
+	}
+
+	private static State readState(int ordinal) {
+		return ordinal >= 0 && ordinal < State.VALUES.length ? State.VALUES[ordinal] : State.UNREVEALED;
 	}
 }

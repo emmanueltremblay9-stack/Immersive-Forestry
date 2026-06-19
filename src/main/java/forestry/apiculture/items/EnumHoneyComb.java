@@ -47,7 +47,7 @@ public enum EnumHoneyComb implements StringRepresentable, IItemSubtype, IBlockSu
 	}
 
 	public static EnumHoneyComb get(int meta) {
-		if (meta >= VALUES.length) {
+		if (meta < 0 || meta >= VALUES.length) {
 			meta = 0;
 		}
 		return VALUES[meta];

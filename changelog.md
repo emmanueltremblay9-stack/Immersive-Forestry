@@ -1,3 +1,39 @@
+## Immersive Forestry 2.10.7
+- Bug-hunt maintenance pass.
+  - Hardened shared network decoders against invalid collection lengths, inventory sizes, climate ordinals, and short-array sizes.
+  - Hardened Escritoire board sync so invalid token counts cannot overrun the board state.
+  - Hardened worktable recipe memory loading/sync so it cannot exceed its nine-slot capacity.
+  - Fixed worktable recipe-lock handling so malformed negative GUI indexes are ignored instead of crashing the server handler.
+
+## Immersive Forestry 2.10.6
+- Bug-hunt maintenance pass.
+  - Clamped adjusted bee territory dimensions so custom or modified zero-sized territories cannot crash pollen, flower, or effect positioning.
+  - Hardened Ebony tree canopy generation against custom genetics where girth is greater than or equal to height.
+  - Hardened synced leaf fruit allele handling so stale fruit allele IDs are ignored instead of crashing the client.
+  - Hardened Escritoire note selection so incomplete language/resource packs fall back to the instruction text instead of crashing.
+
+## Immersive Forestry 2.10.5
+- Bug-hunt maintenance pass.
+  - Hardened escritoire game NBT and GUI sync parsing so invalid token slots, states, statuses, or stale species IDs no longer crash tile loading or packet handling.
+  - Hardened breeding tracker and genome tracker sync parsing so malformed species/type IDs are ignored instead of crashing save or packet handling.
+  - Hardened fruit pod saved/synced fruit allele parsing so malformed or missing fruit IDs fall back to cocoa instead of crashing.
+  - Hardened boat, circuit board, honeycomb, and backpack enum lookups against invalid persisted metadata.
+  - Fixed Greenheart tree leaf generation to guard its random height bound like the sibling tall tree features.
+
+## Immersive Forestry 2.10.4
+- Bug-hunt maintenance pass.
+  - Hardened village apiary structure generation against invalid structure marker modes, empty village hive pools, and stale village bee species IDs.
+  - Hardened research note NBT parsing so malformed or stale species IDs show the invalid-note tooltip instead of crashing tooltip or use handling.
+  - Hardened genetic filter saved NBT parsing so malformed species IDs are dropped instead of crashing block entity loading.
+  - Hardened butterfly saved and synced data parsing so malformed pollen/species IDs or invalid state ordinals fall back safely.
+
+## Immersive Forestry 2.10.3
+- Bug-hunt maintenance pass.
+  - Fixed beekeeper trade registration so missing or empty village comb item tags no longer crash trade setup.
+  - Hardened sorting filter packet and GUI sync rule decoding so unknown rule ids fall back to the default rule.
+  - Hardened genome filter updates so invalid slot indexes are ignored instead of crashing the server handler.
+  - Fixed module loading so modules with missing external mod dependencies are actually skipped; Curios compatibility now declares its optional mod dependency.
+
 ## Immersive Forestry 2.10.2
 - Bug-hunt maintenance pass.
   - Fixed `ModUtil.isModLoaded(modid, versionRange)` so it evaluates Maven version ranges with `VersionRange.containsVersion` instead of comparing against the raw range string.

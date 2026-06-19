@@ -101,6 +101,10 @@ public class ForestryBoat extends Boat {
 	}
 
 	public ForestryWoodType getWoodType() {
-		return ForestryWoodType.VALUES[this.entityData.get(DATA_ID_WOOD_TYPE)];
+		int woodType = this.entityData.get(DATA_ID_WOOD_TYPE);
+		if (woodType >= 0 && woodType < ForestryWoodType.VALUES.length) {
+			return ForestryWoodType.VALUES[woodType];
+		}
+		return ForestryWoodType.ACACIA_DESERT;
 	}
 }

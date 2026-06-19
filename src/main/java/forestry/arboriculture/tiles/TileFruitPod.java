@@ -69,9 +69,9 @@ public class TileFruitPod extends BlockEntity implements IFruitBearer, IStreamab
 	@Override
 	public void readData(RegistryFriendlyByteBuf data) {
 		if (data.readBoolean()) {
-			IValueAllele<?> stored = IForestryApi.INSTANCE.getAlleleManager().getAllele(data.readResourceLocation()).cast();
+			var stored = IForestryApi.INSTANCE.getAlleleManager().getAllele(data.readResourceLocation());
 
-			if (stored.value() instanceof IFruit newFruit) {
+			if (stored instanceof IValueAllele<?> valueAllele && valueAllele.value() instanceof IFruit newFruit) {
 				this.fruit = newFruit;
 				ClientsideCode.markForUpdate(this.worldPosition);
 			}
@@ -94,7 +94,8 @@ public class TileFruitPod extends BlockEntity implements IFruitBearer, IStreamab
 
 		String fruitNbt = nbt.getString(NBT_FRUIT);
 		if (!fruitNbt.isEmpty()) {
-			this.fruit = TreeChromosomes.FRUIT.getSafe(ResourceLocation.parse(fruitNbt));
+			ResourceLocation fruitId = ResourceLocation.tryParse(fruitNbt);
+			this.fruit = fruitId == null ? null : TreeChromosomes.FRUIT.getSafe(fruitId);
 		}
 		if (this.fruit == null) {
 			this.fruit = ForestryAlleles.FRUIT_COCOA.value();

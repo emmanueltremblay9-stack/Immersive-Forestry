@@ -33,7 +33,8 @@ public class ForestryModuleManager implements IModuleManager {
 
 	@Override
 	public List<IForestryModule> getModulesForMod(String modId) {
-		return Collections.unmodifiableList(this.loadedModulesByMod.get(modId));
+		List<IForestryModule> modules = this.loadedModulesByMod.get(modId);
+		return modules != null ? Collections.unmodifiableList(modules) : List.of();
 	}
 
 	private void loadModules() {
@@ -59,17 +60,19 @@ public class ForestryModuleManager implements IModuleManager {
 				IForestryModule module = iterator.next();
 				List<ResourceLocation> dependencies = module.getModuleDependencies();
 				List<String> modDependencies = module.getModDependencies();
+				List<String> missingModDependencies = modDependencies.stream()
+					.filter(modId -> !ModList.get().isLoaded(modId))
+					.toList();
 
-				if (discoveredIds.containsAll(dependencies)) {
-					for (String modId : modDependencies) {
-						if (!ModList.get().isLoaded(modId)) {
-							Forestry.LOGGER.warn("Module {} is missing mod dependencies: {}", module.getId(), modDependencies);
-						}
-					}
-					// if all dependency mods are loaded, skip removal code
+				if (discoveredIds.containsAll(dependencies) && missingModDependencies.isEmpty()) {
 					continue;
-				} else {
+				}
+
+				if (!discoveredIds.containsAll(dependencies)) {
 					Forestry.LOGGER.warn("Module {} is missing dependencies: {}", module.getId(), dependencies);
+				}
+				if (!missingModDependencies.isEmpty()) {
+					Forestry.LOGGER.warn("Module {} is missing mod dependencies: {}", module.getId(), missingModDependencies);
 				}
 
 				// remove from loaded modules

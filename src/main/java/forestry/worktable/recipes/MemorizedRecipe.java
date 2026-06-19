@@ -26,6 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MemorizedRecipe implements INbtWritable, INbtReadable, IStreamable {
+	private static final int MAX_SYNCED_RECIPE_IDS = 256;
+
 	private WorktableCraftingContainer craftMatrix = new WorktableCraftingContainer();
 	private List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
 	private final List<ResourceLocation> recipeIds = new ArrayList<>();
@@ -227,6 +229,9 @@ public class MemorizedRecipe implements INbtWritable, INbtReadable, IStreamable 
 		this.recipes.clear();
 		this.recipeIds.clear();
 		int recipeCount = buffer.readVarInt();
+		if (recipeCount < 0 || recipeCount > MAX_SYNCED_RECIPE_IDS) {
+			throw new IllegalArgumentException("Invalid memorized recipe id count: " + recipeCount);
+		}
 		for (int i = 0; i < recipeCount; i++) {
 			ResourceLocation recipeId = buffer.readResourceLocation();
 			this.recipeIds.add(recipeId);
