@@ -1,45 +1,104 @@
-# [Forestry: Community Edition](https://www.curseforge.com/minecraft/mc-mods/forestry-community-edition)
+# Immersive Forestry - Forestry CE Fork
 
-[![Discord](https://img.shields.io/discord/417745379258400778.svg?colorB=7289DA&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHYAAABWAgMAAABnZYq0AAAACVBMVEUAAB38%2FPz%2F%2F%2F%2Bm8P%2F9AAAAAXRSTlMAQObYZgAAAAFiS0dEAIgFHUgAAAAJcEhZcwAACxMAAAsTAQCanBgAAAAHdElNRQfhBxwQJhxy2iqrAAABoElEQVRIx7WWzdGEIAyGgcMeKMESrMJ6rILZCiiBg4eYKr%2Fd1ZAfgXFm98sJfAyGNwno3G9sLucgYGpQ4OGVRxQTREMDZjF7ILSWjoiHo1n%2BE03Aw8p7CNY5IhkYd%2F%2F6MtO3f8BNhR1QWnarCH4tr6myl0cWgUVNcfMcXACP1hKrGMt8wcAyxide7Ymcgqale7hN6846uJCkQxw6GG7h2MH4Czz3cLqD1zHu0VOXMfZjHLoYvsdd0Q7ZvsOkafJ1P4QXxrWFd14wMc60h8JKCbyQvImzlFjyGoZTKzohwWR2UzSONHhYXBQOaKKsySsahwGGDnb%2FiYPJw22sCqzirSULYy1qtHhXGbtgrM0oagBV4XiTJok3GoLoDNH8ooTmBm7ZMsbpFzi2bgPGoXWXME6XT%2BRJ4GLddxJ4PpQy7tmfoU2HPN6cKg%2BledKHBKlF8oNSt5w5g5o8eXhu1IOlpl5kGerDxIVT%2BztzKepulD8utXqpChamkzzuo7xYGk%2FkpSYuviLXun5bzdRf0Krejzqyz7Z3p0I1v2d6HmA07dofmS48njAiuMgAAAAASUVORK5CYII%3D)](https://discord.gg/49XNRJk)
+Immersive Forestry is an unofficial community fork of
+[Forestry: Community Edition](https://github.com/thedarkcolour/ForestryCE)
+for Minecraft 1.21.1 and NeoForge 21.1.x.
 
-Forestry: Community Edition is a fork of the classic [Forestry](https://github.com/ForestryMC/ForestryMC) Minecraft mod,
-known for its bees, trees, and automatic farms. This fork began after all of Forestry's maintainers eventually
-went inactive after the 1.13+ flattening.
+This project is not affiliated with, endorsed by, or maintained by the original
+Forestry maintainers, the Forestry CE maintainers, or the Immersive Engineering
+maintainers.
 
-### Reporting Bugs
-Please make sure the bug has not already been reported by [searching the issues](https://github.com/ForestryMC/ForestryMC/issues?q=is%3Aissue).
+## Compatibility Notice
 
-For crashes, you must post a link to the full crash report.  
-[gist.github.com](https://gist.github.com) is a good place to upload them.  
-Full crash reports are located in [the minecraft data folder](http://hopper.minecraft.net/help/finding-minecraft-data-folder/), in "crash-reports".
+The mod ID remains `forestry` to preserve world, recipe, API, and add-on
+compatibility during the compatibility port. Because the mod ID remains
+`forestry`, this fork is a replacement for Forestry CE and cannot be installed
+beside Forestry CE in the same Minecraft instance.
 
-Thank you for reporting bugs!
+The initial baseline goal is parity with Forestry CE on Minecraft 1.21.1. New
+Immersive Forestry machines and integrations are documented but intentionally
+deferred until the baseline acceptance gates pass.
 
-### Translators
+## Versions
 
-Translations are always welcome. For your convenience, there is a Python script, `check_translations.py` in the lang folder
-that you can use to quickly check for missing translations in your language.
-Refer to the translation guide [HERE](https://github.com/thedarkcolour/ForestryCE/blob/1.20.1/src/main/resources/assets/forestry/lang/README.md).
+- Minecraft: 1.21.1
+- Loader: NeoForge 21.1.x
+- Java: 21
+- Mod ID: `forestry`
+- License: LGPL-3.0 for Forestry-derived code
 
-### Building
-To build a mod JAR, open a command line and type "gradlew build".
-The finished JAR will be under `./build/libs`.
+## Dependencies
 
-### Contributing Code
-Forestry is a large and complex project that I spent hundreds of hours working on, so I am always open to contributions.
+Required:
 
-To set up your environment, clone from GitHub, and make sure to run the following command:
-```shell
-git config --local blame.ignoreRevsFile .git-blame-ignore-revs
+- NeoForge 21.1.x
+- Patchouli
+
+Optional integrations, where supported by the current port:
+
+- JEI
+- KubeJS
+- Curios
+
+Immersive Engineering is not a hard dependency. No Immersive Engineering code
+or assets are copied into this project.
+
+## Installation
+
+1. Install Minecraft 1.21.1 with NeoForge 21.1.x.
+2. Install the required Patchouli version listed in `gradle.properties`.
+3. Place the built Immersive Forestry jar in the instance `mods` directory.
+4. Do not install Forestry CE at the same time.
+
+## Building
+
+Use the Gradle wrapper from the repository root:
+
+```powershell
+.\gradlew.bat clean build --console=plain
 ```
 
-If you'd like to contribute to Forestry:
-- **Bugfixes**: Bugfixes are always welcome.
-- **Translations**: Translations are always welcome.
-- **Textures**: New textures for Forestry are mostly done. New texture proposals will be showcased on Discord before being merged.
-- **Gameplay changes**: Discuss your proposed changes with me on Discord before implementing them in code.
-- **New Features**: Discuss your feature idea on Discord before implementing it in code.
-- **Multiple Features**: Please make separate pull requests for each feature instead of making one giant PR. Large pull requests are difficult and time-consuming to review.
+The production runtime jar is written to `build/libs`. Exclude `sources`,
+`javadoc`, `api`, `dev`, `plain`, and test jars when installing the mod.
 
-### For Mod Developers
-The Maven repository is not available yet. Use CurseForge or Modrinth's artifacts.
+Useful validation commands:
+
+```powershell
+.\gradlew.bat clean compileJava --console=plain
+.\gradlew.bat runData --console=plain
+.\gradlew.bat build --console=plain
+git diff --check
+```
+
+## Current Status
+
+See:
+
+- `docs/PORT_STATUS.md`
+- `docs/PARITY_MATRIX.md`
+- `docs/KNOWN_ISSUES.md`
+- `docs/MANUAL_TEST_PLAN.md`
+- `docs/IMMERSIVE_FEATURES.md`
+
+## Reporting Issues
+
+Include:
+
+- Minecraft version
+- NeoForge version
+- Immersive Forestry jar filename and SHA-256 if possible
+- Full latest log or crash report
+- Installed mods list
+- Whether Forestry CE is also installed
+- Steps to reproduce
+- Expected behavior
+- Actual behavior
+
+## License And Attribution
+
+This project is derived from LGPL-3.0 Forestry CE code. The original license is
+preserved in `LICENSE.md`. Additional fork and third-party notices are in:
+
+- `FORK_NOTICE.md`
+- `THIRD_PARTY_NOTICES.md`
+- `docs/ADDON_AUDIT.md`

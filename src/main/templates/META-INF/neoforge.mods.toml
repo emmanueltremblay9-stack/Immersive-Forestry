@@ -1,19 +1,21 @@
 modLoader = "javafml"
 loaderVersion = "{fmlVersionRange}"
-issueTrackerURL = "https://github.com/thedarkcolour/ForestryCE/issues"
+issueTrackerURL = "https://github.com/emmanueltremblay9-stack/Immersive-Forestry/issues"
 
 license = "GNU Lesser Public License v3"
 
 [[mods]]
 modId = "forestry"
 version = "${version}"
-displayName = "Forestry"
-displayURL = "https://github.com/thedarkcolour/ForestryCE"
-logoFile = "forestry_logo.png"
+displayName = "Immersive Forestry - Forestry CE Fork"
+displayURL = "https://github.com/emmanueltremblay9-stack/Immersive-Forestry"
+logoFile = "immersive_forestry_logo.png"
 credits = "mistaqur, Binnie, CovertJaguar, MysteriousAges, Nirek, Temp1011, ramidzkh, EnderiumSmith, Spearkiller"
-authors = "SirSengir, mezz, Nedelosk, thedarkcolour"
+authors = "SirSengir, mezz, Nedelosk, thedarkcolour, Immersive Forestry contributors"
 description = '''
-	Trees, bees and more.
+	Immersive Forestry is an unofficial community fork of Forestry: Community Edition for Minecraft 1.21.1 and NeoForge.
+	It keeps the forestry mod ID for compatibility and replaces Forestry CE; do not install both together.
+	This fork is not affiliated with the original Forestry maintainers, Forestry CE maintainers, or Immersive Engineering maintainers.
 	'''
 
 [[dependencies.forestry]]

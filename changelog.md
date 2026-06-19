@@ -1,3 +1,11 @@
+## Immersive Forestry 2.10.1
+- Fork identity pass for Immersive Forestry.
+  - Added unofficial fork branding and replacement-mod disclaimer.
+  - Preserved `forestry` as the mod ID for compatibility.
+  - Added fork notice, third-party notices, add-on audit, parity matrix, migration notes, manual test plan, and known issues.
+  - Added the Immersive Forestry logo asset supplied for this fork.
+  - Stabilized datagen for manual English names shared by multiple registry variants.
+
 ## Forestry 2.10.0
 - More Bee Tweaks, thanks to EnderiumSmith (#291)
   - Changed "0" fertility to display as "Infertile"

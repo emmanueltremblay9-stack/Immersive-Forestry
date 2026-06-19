@@ -14,9 +14,9 @@ tasks.named('wrapper', Wrapper).configure {
 	distributionType = Wrapper.DistributionType.BIN
 }
 
-group = 'thedarkcolour.forestry'
+group = 'emmanueltremblay9.immersiveforestry'
 version = forestryVersion
-base.archivesName = "forestry-$minecraftVersion"
+base.archivesName = "immersive-forestry-$minecraftVersion"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 java.toolchain.vendor = JvmVendorSpec.JETBRAINS
@@ -266,12 +266,12 @@ jar {
 
 	manifest {
 		attributes([
-				'Specification-Title'     : 'Forestry',
-				'Specification-Vendor'    : 'SirSengir',
+				'Specification-Title'     : 'Immersive Forestry - Forestry CE Fork',
+				'Specification-Vendor'    : 'Forestry contributors',
 				'Specification-Version'   : "${project.version}",
 				'Implementation-Title'    : "${project.name}",
 				'Implementation-Version'  : "${project.version}",
-				'Implementation-Vendor'   : 'SirSengir',
+				'Implementation-Vendor'   : 'Immersive Forestry contributors',
 				'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
 		])
 	}
@@ -380,11 +380,11 @@ if (System.getenv('CURSEFORGE_TOKEN')) {
 			releaseType = 'release'
 
 			addGameVersion(project.minecraftVersion)
-			addGameVersion('Forge')
-			addGameVersion('Java 17')
+			addGameVersion('NeoForge')
+			addGameVersion('Java 21')
 
 			mainArtifact(jar.archiveFile) {
-				displayName = "Forestry: Community Edition ${project.version}"
+				displayName = "Immersive Forestry - Forestry CE Fork ${project.version}"
 				relations {
 					optionalDependency 'jei'
 					requiredDependency 'patchouli'
@@ -397,11 +397,11 @@ if (System.getenv('CURSEFORGE_TOKEN')) {
 modrinth {
 	token = System.getenv('MODRINTH_TOKEN')
 	projectId = project.modrinthId
-	versionName = "Forestry: Community Edition $version"
-	versionNumber = version.toString()
-	versionType = 'release'
-	gameVersions = [minecraftVersion]
-	loaders = ['forge']
+versionName = "Immersive Forestry - Forestry CE Fork $version"
+versionNumber = version.toString()
+versionType = 'release'
+gameVersions = [minecraftVersion]
+loaders = ['neoforge']
 	changelog = getChangelog(project.version)
 
 	uploadFile = jar
@@ -433,10 +433,10 @@ static def getChangelog(Object version) {
 		def versionString = chunk.substring(0, lineTerminatorIndex)
 
 		if (versionString == version) {
-			return "## Forestry $version\n" + chunk.substring(lineTerminatorIndex + 1)
+			return "## Immersive Forestry $version\n" + chunk.substring(lineTerminatorIndex + 1)
 		}
 	}
 
 	// Fallback in case this fails
-	return "Forestry Update ${version}"
+	return "Immersive Forestry Update ${version}"
 }
